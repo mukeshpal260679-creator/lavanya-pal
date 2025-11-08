@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌌 Cosmic Tic-Tac-Toe 🌌</title>
+<style>
+/* 🌌 Cosmic Body & Fonts */
+body {
+  font-family: 'Arial', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding-top: 20px;
+  background: radial-gradient(circle at top left, #0d0d1a, #1a001a);
+  color: #fff;
+  overflow: hidden;
+  transition: background 0.5s;
+}
+
+/* 🌟 Heading */
+h1 {
+  color: #ff85ff;
+  text-shadow: 0 0 15px #ff85ff, 0 0 30px #bb33ff;
+  margin-bottom: 15px;
+  transition: text-shadow 0.5s;
+}
+
+/* ⚙️ Setup Section */
+#setup, #game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#setup input, #setup select, #setup button {
+  margin: 5px;
+  padding: 8px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #bb33ff;
+  outline: none;
+  background: #1a001a;
+  color: #fff;
+  transition: all 0.3s;
+}
+
+#setup button {
+  background: #bb33ff;
+  color: white;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+#setup button:hover {
+  background: #ff33ff;
+}
+
+/* 🕹 Status, Timer & Score */
+#status, #timer, #scoreboard, #message {
+  margin: 8px 0;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 0 0 10px #ff85ff;
+  transition: text-shadow 0.5s;
+}
+
+/* 🎲 Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 120px);
+  grid-template-rows: repeat(3, 120px);
+  gap: 12px;
+  margin-top: 10px;
+  perspective: 600px;
+  position: relative;
+}
+
+.cell {
+  background: #1a001a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+  cursor: pointer;
+  border-radius: 15px;
+  box-shadow: 0 0 15px #bb33ff;
+  transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+  position: relative;
+}
+
+.cell:hover {
+  transform: scale(1.1) rotateY(5deg);
+}
+
+.cell.played {
+  animation: popIn 0.4s ease forwards;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0;}
+  60% { transform: scale(1.3); opacity: 1;}
+  100% { transform: scale(1);}
+}
+
+.cell.animate {
+  animation: bounceSpin 0.6s ease forwards;
+}
+
+@keyframes bounceSpin {
+  0% { transform: scale(0) rotate(0deg);}
+  50% { transform: scale(1.3) rotate(180deg);}
+  100% { transform: scale(1) rotate(360deg);}
+}
+
+/* 🔘 Controls */
+#controls {
+  display: flex;
+  gap: 15px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+#controls button {
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  background: #bb33ff;
+  color: #fff;
+  transition: background 0.3s;
+}
+
+#controls button:hover {
+  background: #ff33ff;
+}
+
+/* 🏆 Scoreboard */
+#scoreboard {
+  font-size: 22px;
+  margin-bottom: 10px;
+  padding: 8px 15px;
+  border-radius: 12px;
+  background: rgba(50,0,50,0.3);
+  text-shadow: 0 0 10px #ff85ff;
+  transition: text-shadow 0.5s;
+}
+
+/* ✨ Winning Line */
+.winningLine {
+  position: absolute;
+  background: linear-gradient(90deg, #ff33ff, #bb33ff);
+  border-radius: 6px;
+  z-index: 10;
+  opacity: 0.8;
+  animation: glow 1s ease infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 10px #ff33ff;}
+  to { box-shadow: 0 0 25px #bb33ff;}
+}
+
+/* 🌠 Sparkle & Particle */
+.confetti, .sparkle, .particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: radial-gradient(circle, #fff, #ff85ff);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: sparkle 1s linear forwards;
+}
+
+@keyframes sparkle {
+  0% { transform: scale(0.5) translate(0,0); opacity: 1; }
+  100% { transform: scale(1.5) translateY(-20px) translateX(5px); opacity: 0; }
+}
+
+.confetti {
+  width: 8px;
+  height: 8px;
+  animation: fall 2s linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+}
+
+/* ⏳ Countdown Circle */
+.countdownCircle {
+  position: absolute;
+  border: 3px solid #ff33ff;
+  border-radius: 50%;
+  animation: countdown linear forwards;
+  pointer-events: none;
+}
+
+@keyframes countdown {
+  from { transform: scale(1); opacity: 1;}
+  to { transform: scale(0); opacity: 0;}
+}
+</style>
+</head>
+<body>
+
+<h1>🌌 Cosmic Tic-Tac-Toe 🌌</h1>
+
+<div id="setup">
+  <h2>Set up your game ✨</h2>
+  <input type="text" id="player1Name" placeholder="Player 1 Name" />
+  <input type="text" id="player1Symbol" placeholder="Player 1 Symbol (Emoji)" />
+  <input type="color" id="player1Color" value="#ff33ff" />
+  
+  <input type="text" id="player2Name" placeholder="Player 2 Name" />
+  <input type="text" id="player2Symbol" placeholder="Player 2 Symbol (Emoji)" />
+  <input type="color" id="player2Color" value="#33ffcc" />
+  
+  <select id="moveTime">
+    <option value="5">5s per move</option>
+    <option value="10" selected>10s per move</option>
+    <option value="15">15s per move</option>
+  </select>
+  <button id="startBtn">Start Game</button>
+</div>
+
+<div id="game" style="display:none;">
+  <div id="scoreboard"></div>
+  <div id="status"></div>
+  <div id="timer">⏱ 10</div>
+  <div id="message"></div>
+  <div class="grid">
+    <div class="cell" data-cell></div>
+    <div class="cell" data-cell></div>
+    <div class="cell" data-cell></div>
+    <div class="cell" data-cell></div>
+    <div class="cell" data-cell></div>
+    <div class="cell" data-cell></div>
+    <div class="cell" data-cell></div>
+    <div class="cell" data-cell></div>
+    <div class="cell" data-cell></div>
+  </div>
+  <div id="controls">
+    <button id="restart">Restart Game</button>
+    <button id="themeBtn">Change Theme</button>
+  </div>
+</div>
+
+<!-- Sounds -->
+<audio id="moveSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="winSound" src="https://actions.google.com/sounds/v1/cartoon/clang.ogg"></audio>
+<audio id="drawSound" src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+<audio id="themeSound" src="https://actions.google.com/sounds/v1/cartoon/slide_whistle.ogg"></audio>
+
+<script>
+// Variables
+const setupDiv = document.getElementById('setup');
+const gameDiv = document.getElementById('game');
+const startBtn = document.getElementById('startBtn');
+const cells = document.querySelectorAll('[data-cell]');
+const statusText = document.getElementById('status');
+const timerDisplay = document.getElementById('timer');
+const scoreboard = document.getElementById('scoreboard');
+const message = document.getElementById('message');
+const restartBtn = document.getElementById('restart');
+const themeBtn = document.getElementById('themeBtn');
+
+const moveSound = document.getElementById('moveSound');
+const winSound = document.getElementById('winSound');
+const drawSound = document.getElementById('drawSound');
+const themeSound = document.getElementById('themeSound');
+
+let player1, player2, currentPlayer, board, winningCombos, timerInterval, moveDuration;
+let score = {p1:0, p2:0, draw:0}, streak = {p1:0, p2:0};
+
+// Theme Setup
+let themes = [
+  {bodyBg:"radial-gradient(circle at top left, #0d0d1a, #1a001a)", cellBg:"#1a001a", glow:"#bb33ff", hoverGlow:"#ff85ff", textGlow:"#ff85ff"},
+  {bodyBg:"radial-gradient(circle at top left, #001a33, #003300)", cellBg:"#003300", glow:"#33ffcc", hoverGlow:"#66ffcc", textGlow:"#66ffcc"},
+  {bodyBg:"radial-gradient(circle at top left, #000000, #0a0a0a)", cellBg:"#0a0a0a", glow:"#ffff66", hoverGlow:"#ffffcc", textGlow:"#ffffcc"}
+];
+let currentTheme = 0;
+
+// Start Game
+startBtn.addEventListener('click', () => {
+  const p1Name = document.getElementById('player1Name').value || "Player 1";
+  const p1Sym = document.getElementById('player1Symbol').value || "❌";
+  const p1Col = document.getElementById('player1Color').value;
+
+  const p2Name = document.getElementById('player2Name').value || "Player 2";
+  const p2Sym = document.getElementById('player2Symbol').value || "🌸";
+  const p2Col = document.getElementById('player2Color').value;
+
+  player1 = {name:p1Name, symbol:p1Sym, color:p1Col};
+  player2 = {name:p2Name, symbol:p2Sym, color:p2Col};
+  
+  currentPlayer = player1;
+  board = Array(9).fill(null);
+  winningCombos = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  moveDuration = parseInt(document.getElementById('moveTime').value);
+
+  setupDiv.style.display = 'none';
+  gameDiv.style.display = 'flex';
+  cells.forEach(cell => cell.textContent = '');
+  score = {p1:0,p2:0,draw:0};
+  streak = {p1:0,p2:0};
+  updateScoreboard();
+  statusText.textContent = `${currentPlayer.name}'s turn (${currentPlayer.symbol})`;
+  message.textContent = "";
+  startTimer();
+  applyTheme(themes[currentTheme]);
+});
+
+// Timer
+function startTimer(){
+  clearInterval(timerInterval);
+  let timeLeft = moveDuration;
+  timerDisplay.textContent = `⏱ ${timeLeft}`;
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    timerDisplay.textContent = `⏱ ${timeLeft}`;
+    if(timeLeft <= 0) switchPlayer("Time's up!");
+  },1000);
+}
+
+function switchPlayer(msg){
+  if(msg) showMessage(msg);
+  currentPlayer = currentPlayer === player1 ? player2 : player1;
+  statusText.textContent = `${currentPlayer.name}'s turn (${currentPlayer.symbol})`;
+  startTimer();
+}
+
+// Handle Move
+function handleClick(e){
+  const cell = e.target;
+  const index = Array.from(cells).indexOf(cell);
+  if(board[index] || checkWinner()) return;
+
+  board[index] = currentPlayer;
+  cell.textContent = currentPlayer.symbol;
+  cell.style.color = currentPlayer.color;
+  cell.classList.add('played','animate');
+  moveSound.play();
+  createSparkle(cell);
+  setTimeout(()=>cell.classList.remove('animate'),600);
+
+  if(checkWinner()){
+    statusText.textContent = `${currentPlayer.name} wins! 🏆`;
+    streak[currentPlayer===player1?'p1':'p2']++;
+    streak[currentPlayer===player1?'p2':'p1']=0;
+    score[currentPlayer===player1?'p1':'p2']++;
+    updateScoreboard();
+    clearInterval(timerInterval);
+    winSound.play();
+    triggerConfetti();
+    showWinningLine();
+    return;
+  } else if(board.every(cell=>cell)){
+    statusText.textContent = "It's a Draw! 🤍";
+    streak.p1=0; streak.p2=0;
+    score.draw++;
+    clearInterval(timerInterval);
+    drawSound.play();
+    return;
+  }
+  switchPlayer();
+}
+
+// Check Winner
+function checkWinner(){
+  return winningCombos.some(combo=>{
+    const [a,b,c]=combo;
+    return board[a] && board[a]===board[b] && board[a]===board[c];
+  });
+}
+
+// Restart
+function restartGame(){
+  board = Array(9).fill(null);
+  cells.forEach(cell => {cell.textContent=''; cell.style.color='';});
+  currentPlayer = player1;
+  statusText.textContent = `${currentPlayer.name}'s turn (${currentPlayer.symbol})`;
+  message.textContent = "";
+  startTimer();
+}
+
+// Scoreboard
+function updateScoreboard(){
+  scoreboard.textContent = `${player1.symbol} ${player1.name}: ${score.p1} (${streak.p1}⭐) | ${player2.symbol} ${player2.name}: ${score.p2} (${streak.p2}⭐) | Draws: ${score.draw}`;
+}
+
+// Theme
+themeBtn.addEventListener('click', ()=>{
+  currentTheme = (currentTheme +1)%themes.length;
+  applyTheme(themes[currentTheme]);
+  themeSound.play();
+});
+
+function applyTheme(theme){
+  document.body.style.background = theme.bodyBg;
+  cells.forEach(cell=>{
+    cell.style.background = theme.cellBg;
+    cell.style.boxShadow = `0 0 15px ${theme.glow}`;
+  });
+  [statusText,scoreboard,message].forEach(el=>el.style.textShadow=`0 0 10px ${theme.textGlow}`);
+}
+
+// Sparkle & Confetti
+function triggerConfetti(){
+  for(let i=0;i<100;i++){
+    const confetti=document.createElement('div');
+    confetti.classList.add('confetti');
+    confetti.style.left=Math.random()*100+'vw';
+    confetti.style.background=['#ff85ff','#bb33ff','#ff33ff','#66ffcc','#ffff66'][Math.floor(Math.random()*5)];
+    document.body.appendChild(confetti);
+    setTimeout(()=>confetti.remove(),2000);
+  }
+}
+function createSparkle(cell){
+  for(let i=0;i<5;i++){
+    const sparkle=document.createElement('div');
+    sparkle.classList.add('sparkle');
+    sparkle.style.left=Math.random()*80+'px';
+    sparkle.style.top=Math.random()*80+'px';
+    cell.appendChild(sparkle);
+    setTimeout(()=>sparkle.remove(),800);
+  }
+}
+function showMessage(txt){
+  message.textContent=txt;
+  setTimeout(()=>{message.textContent=""},1000);
+}
+function showWinningLine(){
+  for(let combo of winningCombos){
+    const [a,b,c] = combo;
+    if(board[a] && board[a]===board[b] && board[a]===board[c]){
+      const line=document.createElement('div');
+      line.classList.add('winningLine');
+      const cellA=cells[a].getBoundingClientRect();
+      const cellC=cells[c].getBoundingClientRect();
+      const gridRect=cells[0].parentElement.getBoundingClientRect();
+      line.style.width = `${cellC.right-cellA.left}px`;
+      line.style.height='8px';
+      line.style.top = `${cellA.top-gridRect.top + cellA.height/2 -4}px`;
+      line.style.left = `${cellA.left-gridRect.left}px`;
+      cells[0].parentElement.appendChild(line);
+      setTimeout(()=>line.remove(),2000);
+      break;
+    }
+  }
+}
+
+// Particle trail
+document.addEventListener('mousemove', e=>{
+  const particle=document.createElement('div');
+  particle.classList.add('particle');
+  particle.style.left=e.clientX+'px';
+  particle.style.top=e.clientY+'px';
+  particle.style.width = particle.style.height = Math.random()*6 + 4 + 'px';
+  document.body.appendChild(particle);
+  setTimeout(()=>particle.remove(),1000);
+});
+
+// Event Listeners
+cells.forEach(cell=>cell.addEventListener('click', handleClick));
+restartBtn.addEventListener('click', restartGame);
+</script>
+
+</body>
+</html>
